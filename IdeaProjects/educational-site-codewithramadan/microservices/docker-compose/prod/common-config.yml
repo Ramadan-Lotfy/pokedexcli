@@ -1,0 +1,43 @@
+services:
+    network-deploy-service:
+        networks:
+            - codewithramadan
+
+    microservice-db-config:
+        extends:
+        service: network-deploy-service
+        image: postgres
+        healthcheck:
+            test: ["CMD-SHELL", "sh -c 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}'"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
+            start_period: 10s
+        environment:
+            - POSTGRES_USER=codewithme
+            - POSTGRES_PASSWORD=lotfy01@
+            - POSTGRES_DB=pangea_local_dev
+            - PGUSER=codewithme
+
+    microservice-base-config:
+        extends:
+        service: network-deploy-service
+        deploy:
+        resources:
+            limits:
+            memory: 700m
+
+    microservice-config-server-config:
+        extends:
+        service: microservice-base-config
+        depends_on:
+        config-server:
+            condition: service_healthy
+        eureka-server:
+            condition: service_healthy
+        environment:
+        SPRING_PROFILES_ACTIVE: prod
+        SPRING_CONFIG_IMPORT: config-server:http://config-server:8071/
+        EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8070/eureka/
+        SPRING_DATASOURCE_USERNAME: codewithme
+        SPRING_DATASOURCE_PASSWORD: lotfy01@

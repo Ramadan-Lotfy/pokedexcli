@@ -1,0 +1,111 @@
+services:
+  questionsdb:
+    container_name: questionsdb
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_DB: questionsdb
+    extends:
+      file: common-config.yaml
+      service: microservice-db-config
+
+  quizdb:
+    container_name: quizdb
+    ports:
+      - 5433:5432
+    environment:
+      POSTGRES_DB: quizdb
+    extends:
+      file: common-config.yaml
+      service: microservice-db-config
+
+  coursesdb:
+    container_name: coursesdb
+    ports:
+      - 5434:5432
+    environment:
+      POSTGRES_DB: coursesdb
+    extends:
+      file: common-config.yaml
+      service: microservice-db-config
+
+  config-server:
+    image: codewithramadan/config-server
+    container_name: config-server
+    ports:
+      - "8071:8071"
+    healthcheck:
+      test: "curl --fail --silent localhost:8071/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    extends:
+      file: common-config.yaml
+      service: microservice-base-config
+
+  eureka-server:
+    image: codewithramadan/eureka-server
+    container_name: eureka-server
+    ports:
+      - "8070:8070"
+    healthcheck:
+      test: "curl --fail --silent localhost:8070/actuator/health/readiness | grep UP || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      SPRING_APPLICATION_NAME: "eureka-server"
+    extends:
+      file: common-config.yaml
+      service: microservice-config-server-config
+
+  question-service:
+    image: codewithramadan/question-service
+    container_name: question-service
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_APPLICATION_NAME: "question-service"
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://questoinsdb:5432/questionsdb"
+    depends_on:
+      config-server:
+        condition: service_healthy
+    extends:
+      file: common-config.yaml
+      service: microservice-config-server-config
+
+  quiz-service:
+    image: codewithramadan/quiz-service
+    container_name: quiz-service
+    ports:
+      - "8090:8090"
+    environment:
+        -SPRING_APPLICATION_NAME: "quiz-service"
+        -SPRING_DATASOURCE_URL: "jdbc:postgresql://quizdb:5432/quizdb"
+    depends_on:
+      config-server:
+        condition: service_healthy
+    extends:
+      file: common-config.yaml
+      service: microservice-config-server-config
+
+  course-service:
+    image: codewithramadan/course-service
+    container_name: course-service
+    ports:
+      - "9000:9000"
+    environment:
+      -SPRING_APPLICATION_NAME: "course-service"
+      -SPRING_DATASOURCE_URL: "jdbc:postgresql://coursesdb:5432/coursesdb"
+    depends_on:
+      config-server:
+        condition: service_healthy
+    extends:
+      file: common-config.yaml
+      service: microservice-config-server-config
+
+networks:
+  codewithramadan:
+    driver: bridge
