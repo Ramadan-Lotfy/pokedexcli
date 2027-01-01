@@ -2,6 +2,7 @@ cat > .gitignore <<'EOF'
 # Go build artifacts
 /bin/
 /build/
+/pokedexcli
 *.exe
 *.test
 *.out
@@ -15,8 +16,6 @@ coverage.html
 *.pem
 *.key
 
-pookedexcli/
-
 # IDEs and editors
 .idea/
 .vscode/
@@ -26,4 +25,4 @@ pookedexcli/
 # Operating system
 .DS_Store
 Thumbs.db
-EOF/pokedexcli
+EOF
