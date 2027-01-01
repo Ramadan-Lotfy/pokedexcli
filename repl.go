@@ -8,6 +8,27 @@ import (
     "strings"
 )
 
+type cliCommand struct {
+	name        string
+	description string
+	callback    func() error
+}
+
+func getCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+		"help": {
+			name:        "help",
+			description: "Displays a help message",
+			callback:    commandHelp,
+		},
+	}
+}
+
 func cleanInput(text string) []string {
 	lowercase := strings.ToLower(text)
 	words := strings.Fields(lowercase)
@@ -16,20 +37,31 @@ func cleanInput(text string) []string {
 }
 
 func startRepl() {
-    scanner := bufio.NewScanner(os.Stdin)
+	scanner := bufio.NewScanner(os.Stdin)
 
-    for {
-        fmt.Print("Pokedex > ")
+	for {
+		fmt.Print("Pokedex > ")
 
-        scanner.Scan()
-        input := scanner.Text()
+		if !scanner.Scan() {
+			return
+		}
 
-        words := cleanInput(input)
+		words := cleanInput(scanner.Text())
 
-        if len(words) == 0 {
-            continue
-        }
+		if len(words) == 0 {
+			continue
+		}
 
-        fmt.Printf("Your command was: %s\n", words[0])
-    }
+		commandName := words[0]
+
+		command, exists := getCommands()[commandName]
+		if !exists {
+			fmt.Println("Unknown command")
+			continue
+		}
+
+		if err := command.callback(); err != nil {
+			fmt.Println("Error:", err)
+		}
+	}
 }
