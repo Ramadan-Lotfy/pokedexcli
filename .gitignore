@@ -1,0 +1,29 @@
+cat > .gitignore <<'EOF'
+# Go build artifacts
+/bin/
+/build/
+*.exe
+*.test
+*.out
+coverage.out
+coverage.html
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+pookedexcli/
+
+# IDEs and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating system
+.DS_Store
+Thumbs.db
+EOF
